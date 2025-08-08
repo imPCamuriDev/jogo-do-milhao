@@ -1,0 +1,24 @@
+[
+  {
+    "id": 1754672736065,
+    "pergunta": "Quem mandou salve?",
+    "opcoes": {
+      "A": "Godenot",
+      "B": "Authentic",
+      "C": "Rezende",
+      "D": "TazerCraft"
+    },
+    "respostaCorreta": "A"
+  },
+  {
+    "id": 1754672758195,
+    "pergunta": "Quem é a Tempestade?",
+    "opcoes": {
+      "A": "Dante",
+      "B": "Sonic",
+      "C": "Mario",
+      "D": "Vergil"
+    },
+    "respostaCorreta": "D"
+  }
+]

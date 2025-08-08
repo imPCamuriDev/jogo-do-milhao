@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo do Milhão - Premium Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'gold': '#FFD700',
+                        'gold-dark': '#B8860B',
+                        'dark-blue': '#0a0a1a',
+                        'medium-blue': '#1a1a3a',
+                        'light-blue': '#2a2a4a',
+                        'purple': '#6366f1',
+                        'purple-dark': '#4f46e5'
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'bounce-slow': 'bounce 2s infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                        'slide-up': 'slideUp 0.5s ease-out',
+                        'fade-in': 'fadeIn 0.8s ease-out'
+                    },
+                    keyframes: {
+                        glow: {
+                            '0%': { boxShadow: '0 0 20px rgba(255, 215, 0, 0.5)' },
+                            '100%': { boxShadow: '0 0 40px rgba(255, 215, 0, 0.8)' }
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .gold-gradient {
+            background: linear-gradient(135deg, #FFD700, #FFA500, #FF8C00);
+        }
+        
+        .blue-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .option-button {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .option-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .option-button:hover::before {
+            left: 100%;
+        }
+        
+        .correct-answer {
+            background: linear-gradient(135deg, #10b981, #059669) !important;
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.6);
+            animation: glow 1s ease-in-out;
+        }
+        
+        .wrong-answer {
+            background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.6);
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #FFD700;
+            border-radius: 50%;
+            animation: particle 3s linear infinite;
+        }
+        
+        @keyframes particle {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-dark-blue via-medium-blue to-light-blue min-h-screen text-white overflow-x-hidden">
+    <!-- Particles Background -->
+    <div id="particles" class="fixed inset-0 pointer-events-none z-0"></div>
+    
+    <!-- Header -->
+    <header class="relative z-10 glass-effect p-6 border-b border-gold/20">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <div class="w-12 h-12 gold-gradient rounded-full flex items-center justify-center animate-pulse-slow">
+                    <i class="fas fa-crown text-dark-blue text-xl"></i>
+                </div>
+                <h1 class="text-4xl font-bold bg-gradient-to-r from-gold to-yellow-400 bg-clip-text text-transparent">
+                    Jogo do Milhão
+                </h1>
+            </div>
+            <nav class="flex space-x-4">
+                <button id="btnCadastro" class="glass-effect px-6 py-3 rounded-xl font-semibold hover:bg-white/20 transition-all duration-300 transform hover:scale-105 border border-gold/30">
+                    <i class="fas fa-plus mr-2"></i>Cadastrar
+                </button>
+                <button id="btnJogar" class="gold-gradient text-dark-blue px-6 py-3 rounded-xl font-semibold hover:shadow-lg transition-all duration-300 transform hover:scale-105">
+                    <i class="fas fa-play mr-2"></i>Jogar
+                </button>
+                <button id="btnImportar" class="blue-gradient px-6 py-3 rounded-xl font-semibold hover:shadow-lg transition-all duration-300 transform hover:scale-105">
+                    <i class="fas fa-upload mr-2"></i>Importar JSON
+                </button>
+                <button id="btnExportar" class="bg-purple text-white px-6 py-3 rounded-xl font-semibold hover:bg-purple-dark transition-all duration-300 transform hover:scale-105">
+                    <i class="fas fa-download mr-2"></i>Exportar JSON
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Input file oculto para importar JSON -->
+    <input type="file" id="fileInput" accept=".json" class="hidden">
+
+    <!-- Tela de Cadastro -->
+    <div id="telaCadastro" class="container mx-auto p-8 hidden animate-fade-in">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-8">
+                <h2 class="text-4xl font-bold bg-gradient-to-r from-gold to-yellow-400 bg-clip-text text-transparent mb-4">
+                    <i class="fas fa-question-circle mr-3"></i>Cadastrar Nova Pergunta
+                </h2>
+                <p class="text-xl text-gray-300">Crie perguntas desafiadoras para o jogo</p>
+            </div>
+            
+            <form id="formCadastro" class="glass-effect p-8 rounded-2xl border border-gold/20 animate-slide-up">
+                <div class="mb-6">
+                    <label class="block text-xl font-semibold mb-3 text-gold">
+                        <i class="fas fa-question mr-2"></i>Pergunta:
+                    </label>
+                    <textarea id="pergunta" rows="4" class="w-full p-4 rounded-xl bg-black/30 text-white border border-gray-600 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/50 transition-all duration-300" placeholder="Digite sua pergunta aqui..."></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="space-y-3">
+                        <label class="block font-semibold text-lg text-green-400">
+                            <i class="fas fa-circle mr-2"></i>A)
+                        </label>
+                        <input type="text" id="opcaoA" class="w-full p-4 rounded-xl bg-black/30 text-white border border-gray-600 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/50 transition-all duration-300" placeholder="Opção A">
+                    </div>
+                    <div class="space-y-3">
+                        <label class="block font-semibold text-lg text-blue-400">
+                            <i class="fas fa-circle mr-2"></i>B)
+                        </label>
+                        <input type="text" id="opcaoB" class="w-full p-4 rounded-xl bg-black/30 text-white border border-gray-600 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/50 transition-all duration-300" placeholder="Opção B">
+                    </div>
+                    <div class="space-y-3">
+                        <label class="block font-semibold text-lg text-yellow-400">
+                            <i class="fas fa-circle mr-2"></i>C)
+                        </label>
+                        <input type="text" id="opcaoC" class="w-full p-4 rounded-xl bg-black/30 text-white border border-gray-600 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/50 transition-all duration-300" placeholder="Opção C">
+                    </div>
+                    <div class="space-y-3">
+                        <label class="block font-semibold text-lg text-red-400">
+                            <i class="fas fa-circle mr-2"></i>D)
+                        </label>
+                        <input type="text" id="opcaoD" class="w-full p-4 rounded-xl bg-black/30 text-white border border-gray-600 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/50 transition-all duration-300" placeholder="Opção D">
+                    </div>
+                </div>
+
+                <div class="mb-8">
+                    <label class="block font-semibold text-xl mb-3 text-gold">
+                        <i class="fas fa-check-circle mr-2"></i>Resposta Correta:
+                    </label>
+                    <select id="respostaCorreta" class="w-full p-4 rounded-xl bg-black/30 text-white border border-gray-600 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/50 transition-all duration-300">
+                        <option value="">Selecione a resposta correta</option>
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                        <option value="D">D</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="w-full gold-gradient text-dark-blue py-4 rounded-xl font-bold text-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105 animate-glow">
+                    <i class="fas fa-save mr-3"></i>Cadastrar Pergunta
+                </button>
+            </form>
+
+            <!-- Lista de Perguntas Cadastradas -->
+            <div class="mt-12">
+                <h3 class="text-3xl font-bold text-gold mb-6 text-center">
+                    <i class="fas fa-list mr-3"></i>Perguntas Cadastradas
+                </h3>
+                <div id="listaPerguntas" class="space-y-6">
+                    <!-- Perguntas serão inseridas aqui -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela do Jogo -->
+    <div id="telaJogo" class="container mx-auto p-8">
+        <div class="max-w-6xl mx-auto">
+            <!-- Status do Jogo -->
+            <div class="text-center mb-8">
+                <div class="glass-effect p-6 rounded-2xl inline-block border border-gold/30 floating">
+                    <div class="flex items-center justify-center space-x-8">
+                        <div class="text-center">
+                            <div class="text-gold text-lg font-semibold mb-1">Pergunta</div>
+                            <div class="text-3xl font-bold">
+                                <span id="numeroPergunta">1</span> / <span id="totalPerguntas">0</span>
+                            </div>
+                        </div>
+                        <div class="w-px h-12 bg-gold/30"></div>
+                        <div class="text-center">
+                            <div class="text-green-400 text-lg font-semibold mb-1">Pontuação</div>
+                            <div class="text-3xl font-bold text-gold">
+                                <i class="fas fa-coins mr-2"></i><span id="pontuacao">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Área da Pergunta -->
+            <div id="areaPergunta" class="glass-effect p-8 rounded-2xl mb-8 border border-gold/20 hidden animate-slide-up">
+                <h2 id="textoPergunta" class="text-3xl font-bold text-center mb-10 leading-relaxed text-gold"></h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="opcoes">
+                    <!-- Opções serão inseridas aqui -->
+                </div>
+
+                <div class="flex justify-center mt-8 space-x-6">
+                    <button id="btnProximaPergunta" class="bg-green-600 text-white px-8 py-4 rounded-xl font-semibold hover:bg-green-700 transition-all duration-300 transform hover:scale-105 hidden">
+                        <i class="fas fa-arrow-right mr-2"></i>Próxima Pergunta
+                    </button>
+                    <button id="btnReiniciar" class="bg-blue-600 text-white px-8 py-4 rounded-xl font-semibold hover:bg-blue-700 transition-all duration-300 transform hover:scale-105 hidden">
+                        <i class="fas fa-redo mr-2"></i>Reiniciar Jogo
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mensagem Inicial -->
+            <div id="mensagemInicial" class="text-center animate-fade-in">
+                <div class="glass-effect p-12 rounded-2xl border border-gold/30">
+                    <div class="mb-8">
+                        <i class="fas fa-trophy text-8xl text-gold animate-bounce-slow"></i>
+                    </div>
+                    <h2 class="text-5xl font-bold bg-gradient-to-r from-gold to-yellow-400 bg-clip-text text-transparent mb-6">
+                        Bem-vindo ao Jogo do Milhão!
+                    </h2>
+                    <p class="text-2xl mb-8 text-gray-300">Teste seus conhecimentos e conquiste o prêmio máximo!</p>
+                    <button id="btnIniciarJogo" class="gold-gradient text-dark-blue px-12 py-6 rounded-2xl font-bold text-2xl hover:shadow-2xl transition-all duration-300 transform hover:scale-110 animate-glow">
+                        <i class="fas fa-play mr-3"></i>Iniciar Jogo
+                    </button>
+                </div>
+            </div>
+
+            <!-- Resultado Final -->
+            <div id="resultadoFinal" class="text-center hidden animate-fade-in">
+                <div class="glass-effect p-12 rounded-2xl border border-gold/30">
+                    <div class="mb-8">
+                        <i id="iconResultado" class="text-8xl animate-bounce-slow"></i>
+                    </div>
+                    <h2 id="tituloResultado" class="text-5xl font-bold mb-6"></h2>
+                    <p id="mensagemResultado" class="text-2xl mb-8 text-gray-300"></p>
+                    <div class="text-4xl font-bold text-gold mb-8">
+                        <i class="fas fa-coins mr-3"></i>Pontuação Final: <span id="pontuacaoFinal">0</span>
+                    </div>
+                    <button id="btnJogarNovamente" class="gold-gradient text-dark-blue px-12 py-6 rounded-2xl font-bold text-2xl hover:shadow-2xl transition-all duration-300 transform hover:scale-110">
+                        <i class="fas fa-redo mr-3"></i>Jogar Novamente
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
